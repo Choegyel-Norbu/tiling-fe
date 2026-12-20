@@ -20,7 +20,7 @@ export function SEO({
   image = '/og-image.jpg',
   schema = null,
 }) {
-  const siteName = 'Himalayan Tiling';
+  const siteName = 'Foskong Tiling and Construction';
   const siteUrl = 'https://himalayantiling.com';
   const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | Professional Tiling Services Perth`;
   const fullUrl = canonical ? `${siteUrl}${canonical}` : siteUrl;
@@ -121,17 +121,17 @@ export const SEO_CONFIG = {
   },
   about: {
     title: 'About Us',
-    description: 'Learn about Himalayan Tiling - Perth\'s trusted tiling experts. Over 2 years experience, fully licensed, and committed to quality craftsmanship.',
+    description: 'Learn about Foskong Tiling and Construction - Perth\'s trusted tiling experts. Over 4 years experience, fully licensed, and committed to quality craftsmanship.',
     canonical: '/about',
   },
   contact: {
     title: 'Contact Us',
-    description: 'Get in touch with Himalayan Tiling for a free quote. Professional tiling services across Perth. Call us or fill out our contact form.',
+    description: 'Get in touch with Foskong Tiling and Construction for a free quote. Professional tiling services across Perth. Call us or fill out our contact form.',
     canonical: '/contact',
   },
   reviews: {
     title: 'Customer Reviews',
-    description: 'Read what our customers say about Himalayan Tiling. 5-star rated tiling services in Perth. Trusted by homeowners across Greater Perth.',
+    description: 'Read what our customers say about Foskong Tiling and Construction. 5-star rated tiling services in Perth. Trusted by homeowners across Greater Perth.',
     canonical: '/reviews',
   },
 };

@@ -1,47 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check, Clock, Hammer, ArrowRight, X, ChevronRight, Star } from 'lucide-react';
+import { Check, Clock, Hammer, ArrowRight, X, Phone, Expand, CalendarCheck, ClipboardCheck, FileText, Sparkles } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { services } from '../data/services';
-import tiling2Image from '../assets/images/tiling2 (2).jpeg';
+import { useServices } from '../hooks/useServices';
 import { SEO, SEO_CONFIG } from '../components/utils/SEO';
+import { telHref, useSiteSettings } from '../hooks/useSiteContent';
 
-// Service image mapping
-const serviceImages = {
-  'tiling-renovation': tiling2Image,
-  'waterproofing': '/waterproofing.jpeg',
-  'screeding': '/bathroom1.jpeg',
-  'grouting': '/bathroom2.jpeg',
-  'vinyl-hybrid-flooring': '/livingroom1.jpeg',
+const processSteps = [
+  { icon: CalendarCheck, title: 'Book online', text: 'Tell us about the job in under 2 minutes, or give us a call.' },
+  { icon: ClipboardCheck, title: 'Free inspection', text: 'We visit the site, check the surfaces and talk through options.' },
+  { icon: FileText, title: 'Clear quote', text: 'You get a detailed quote up front, before any work begins.' },
+  { icon: Sparkles, title: 'We do the work', text: 'Preparation, installation and a clean finish, done by our own team.' },
+];
+
+const scrollToService = (id) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-const ServiceSection = ({ service, index, setPreviewImage }) => {
+const ServiceSection = ({ service, index, total, setPreviewImage }) => {
   const isEven = index % 2 === 0;
+  const image = service.image;
 
   return (
-    <div 
+    <article
       id={service.id}
-      className="scroll-mt-32 py-12 lg:py-24 border-b border-slate-100 last:border-0"
+      className="scroll-mt-36 py-14 lg:py-20 border-b border-slate-200 last:border-0"
     >
-      <div className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-20 items-center`}>
+      <div className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-10 lg:gap-16 items-center`}>
         {/* Image Column */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6 }}
           className="w-full lg:w-1/2"
         >
-          <div 
-            className="relative group cursor-pointer overflow-hidden rounded-2xl shadow-xl shadow-slate-200/50"
-            onClick={() => setPreviewImage(serviceImages[service.id])}
+          <button
+            type="button"
+            className="relative block w-full group cursor-pointer overflow-hidden rounded-2xl bg-slate-100 text-left"
+            onClick={() => image && setPreviewImage(image)}
+            aria-label={`View ${service.title} photo`}
           >
-            <div className="aspect-[4/3] lg:aspect-[16/11] bg-slate-100 overflow-hidden">
-              {serviceImages[service.id] ? (
-                <img 
-                  src={serviceImages[service.id]} 
-                  alt={service.title} 
+            <div className="aspect-[4/3]">
+              {image ? (
+                <img
+                  src={image}
+                  alt={service.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               ) : (
@@ -50,92 +55,93 @@ const ServiceSection = ({ service, index, setPreviewImage }) => {
                 </div>
               )}
             </div>
-            
+
+            <span className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-slate-900 shadow-sm">
+              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </span>
             {/* Hover Overlay */}
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-              <span className="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-slate-900 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                View Gallery
-              </span>
-            </div>
-          </div>
+            <span className="absolute bottom-4 right-4 flex items-center gap-1.5 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
+              <Expand className="h-3.5 w-3.5" />
+              View larger
+            </span>
+          </button>
         </motion.div>
 
         {/* Content Column */}
-        <motion.div 
-          initial={{ opacity: 0, x: isEven ? 20 : -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
           className="w-full lg:w-1/2"
         >
-          <div className="flex items-center gap-3 mb-6">
-            <span className="bg-accent/10 text-accent p-2 rounded-lg">
-              <service.icon className="w-6 h-6" />
+          <div className="flex items-center gap-3 mb-4">
+            <span className="h-10 w-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center">
+              <service.icon className="w-5 h-5" />
             </span>
-            <span className="text-sm font-bold uppercase tracking-wider text-accent">
-              Service 0{index + 1}
+            <span className="flex items-center gap-1.5 text-sm text-slate-500">
+              <Clock className="w-4 h-4" />
+              Typically {service.timeframe}
             </span>
           </div>
 
-          <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mb-6 leading-tight">
+          <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mb-4 leading-tight">
             {service.title}
           </h2>
 
-          <p className="text-sm text-slate-600 mb-8 leading-relaxed">
+          <p className="text-slate-600 mb-8 leading-relaxed">
             {service.description}
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
-            {/* Specs */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                <Clock className="w-4 h-4 text-slate-400" /> Timeline
+          <div className="rounded-xl border border-slate-200 divide-y divide-slate-200 mb-8">
+            <div className="p-5">
+              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Check className="w-4 h-4" /> Ideal for
               </h3>
-              <p className="text-sm text-slate-600 font-medium bg-slate-50 px-3 py-2 rounded-lg inline-block">
-                {service.timeframe}
-              </p>
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+                {service.useCases.map(u => (
+                  <li key={u} className="text-sm text-slate-700 flex items-start gap-2">
+                    <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                    {u}
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                <Hammer className="w-4 h-4 text-slate-400" /> Materials
+            <div className="p-5">
+              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Hammer className="w-4 h-4" /> Materials we work with
               </h3>
               <div className="flex flex-wrap gap-2">
-                {service.materials.slice(0, 3).map(m => (
-                  <span key={m} className="text-xs font-medium px-2 py-1 bg-slate-50 text-slate-600 rounded-md border border-slate-100">
+                {service.materials.map(m => (
+                  <span key={m} className="text-xs font-medium px-2.5 py-1 bg-slate-50 text-slate-700 rounded-md border border-slate-200">
                     {m}
                   </span>
                 ))}
               </div>
             </div>
-
-            <div className="col-span-1 sm:col-span-2 space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                <Check className="w-4 h-4 text-slate-400" /> Ideal For
-              </h3>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                {service.useCases.slice(0, 5).map(u => (
-                  <span key={u} className="text-sm text-slate-600 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
-                    {u}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
 
-          <Link to={`/booking?service=${service.id}`}>
-            <Button size="lg" className="rounded-full pl-8 pr-6 shadow-lg shadow-accent/20 hover:shadow-accent/30 transition-all">
-              Book Service <ChevronRight className="w-4 h-4 ml-2" />
-            </Button>
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to={`/booking?service=${service.id}`}>
+              <Button size="lg" className="w-full sm:w-auto px-6 shadow-sm shadow-accent/30">
+                Book this service <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+            <Link to="/gallery">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto px-6 border-slate-300 text-slate-700 hover:bg-slate-50">
+                See our work
+              </Button>
+            </Link>
+          </div>
         </motion.div>
       </div>
-    </div>
+    </article>
   );
 };
 
 export function Services() {
+  const services = useServices();
+  const { phone } = useSiteSettings();
   const [previewImage, setPreviewImage] = useState(null);
   const location = useLocation();
 
@@ -146,7 +152,7 @@ export function Services() {
       const element = document.getElementById(id);
       if (element) {
         setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 300);
       }
     } else {
@@ -158,42 +164,82 @@ export function Services() {
     <div className="min-h-screen bg-white">
       <SEO {...SEO_CONFIG.services} />
       {/* Hero Section */}
-      <section className="relative pt-32 pb-16 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-900 text-white">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1620626012053-1c1adc32d000?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/0 via-slate-900/50 to-slate-900"></div>
-        
-        <div className="container mx-auto px-4 relative z-10 text-center">
+      <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pt-12 pb-14 md:pt-20 md:pb-20">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-12 lg:gap-16 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-3xl mx-auto"
+            transition={{ duration: 0.6 }}
           >
-            <span className="text-accent font-medium tracking-widest uppercase text-sm mb-4 block">Our Expertise</span>
-            <h1 className="text-4xl lg:text-6xl font-bold mb-6 tracking-tight">
-              Craftsmanship <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">in Every Detail</span>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent mb-4">Our services</p>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1] mb-6">
+              Craftsmanship in every detail.
             </h1>
-            <p className="text-slate-300 text-base lg:text-md leading-relaxed max-w-2xl mx-auto">
+            <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl">
               From precision tiling to complete bathroom renovations, we bring professional excellence to every project.
+              Every job starts with a free on-site inspection.
             </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link to="/booking">
+                <Button size="lg" className="w-full sm:w-auto h-12 px-7 text-base shadow-sm shadow-accent/30">
+                  Book a free inspection
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+              <a
+                href={telHref(phone)}
+                className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-md border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition-colors"
+              >
+                <Phone className="h-4 w-4" />
+                {phone}
+              </a>
+            </div>
           </motion.div>
+
+          <motion.ul
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="grid sm:grid-cols-2 gap-3"
+          >
+            {services.map((service, index) => (
+              <li key={service.id} className={index === services.length - 1 && services.length % 2 === 1 ? 'sm:col-span-2' : ''}>
+                <a
+                  href={`#${service.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToService(service.id);
+                  }}
+                  className="group flex items-center gap-4 h-full p-4 rounded-xl border border-slate-200 hover:border-accent hover:shadow-md transition-all"
+                >
+                  <span className="h-11 w-11 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-accent group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                    <service.icon className="h-5 w-5" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-slate-900 leading-snug">{service.title}</span>
+                    <span className="block text-xs text-slate-500 mt-0.5">Typically {service.timeframe}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-accent group-hover:translate-x-0.5 transition-all shrink-0" />
+                </a>
+              </li>
+            ))}
+          </motion.ul>
         </div>
       </section>
 
       {/* Sticky Navigation */}
-      <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-100 hidden lg:block">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-center gap-1 py-4 overflow-x-auto no-scrollbar">
+      <div className="sticky top-16 z-30 bg-white/90 backdrop-blur-md border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="flex items-center gap-1 py-2.5 overflow-x-auto no-scrollbar">
             {services.map((service) => (
               <a
                 key={service.id}
                 href={`#${service.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  document.getElementById(service.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  scrollToService(service.id);
                 }}
-                className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-accent hover:bg-slate-50 rounded-full transition-colors whitespace-nowrap"
+                className="px-3.5 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors whitespace-nowrap"
               >
                 {service.title}
               </a>
@@ -203,44 +249,61 @@ export function Services() {
       </div>
 
       {/* Services List */}
-      <section className="py-8 bg-white">
-        <div className="container mx-auto px-4">
-          {services.map((service, index) => (
-            <ServiceSection 
-              key={service.id} 
-              service={service} 
-              index={index} 
-              setPreviewImage={setPreviewImage} 
-            />
-          ))}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        {services.map((service, index) => (
+          <ServiceSection
+            key={service.id}
+            service={service}
+            index={index}
+            total={services.length}
+            setPreviewImage={setPreviewImage}
+          />
+        ))}
+      </section>
+
+      <section className="bg-slate-50 border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-16 md:py-24">
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent mb-3">How it works</p>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">From first call to finished job</h2>
+          </div>
+          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {processSteps.map((step, index) => (
+              <li key={step.title} className="bg-white rounded-2xl border border-slate-200 p-6">
+                <div className="flex items-center justify-between mb-5">
+                  <span className="h-10 w-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center">
+                    <step.icon className="h-5 w-5" />
+                  </span>
+                  <span className="text-sm font-semibold text-slate-300">0{index + 1}</span>
+                </div>
+                <h3 className="font-semibold text-slate-900 mb-2">{step.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-slate-50 relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-accent/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 bg-slate-200/50 rounded-full blur-3xl"></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-6">
-              Ready to Transform Your Space?
-            </h2>
-            <p className="text-base text-slate-600 mb-10 max-w-2xl mx-auto">
+      <section className="bg-slate-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-16 md:py-20 flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Ready to transform your space?</h2>
+            <p className="text-slate-400 mt-2 max-w-xl">
               Book a consultation today and let our team bring your vision to life with precision and care.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/booking">
-                <Button size="lg" className="w-full sm:w-auto text-base px-8 py-6 rounded-full shadow-xl shadow-accent/20 bg-black text-white hover:bg-slate-900">
-                  Book a Consultation
-                </Button>
-              </Link>
-              <Link to="/contact">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto text-base px-8 py-6 rounded-full bg-white">
-                  Get a Quote
-                </Button>
-              </Link>
-            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <Link to="/booking">
+              <Button size="lg" className="w-full sm:w-auto h-12 px-7">
+                Book a consultation
+              </Button>
+            </Link>
+            <Link to="/contact">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto h-12 px-7 bg-transparent border-white/25 text-white hover:bg-white/10 hover:text-white">
+                Get a quote
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -255,7 +318,7 @@ export function Services() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
             onClick={() => setPreviewImage(null)}
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -264,14 +327,15 @@ export function Services() {
             >
               <button
                 onClick={() => setPreviewImage(null)}
+                aria-label="Close preview"
                 className="absolute -top-12 right-0 p-2 text-white/70 hover:text-white transition-colors"
               >
                 <X className="w-8 h-8" />
-          </button>
-          <img 
-                src={previewImage} 
-                alt="Service preview" 
-                className="w-full h-full object-contain rounded-lg shadow-2xl"
+              </button>
+              <img
+                src={previewImage}
+                alt="Service preview"
+                className="w-full h-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
               />
             </motion.div>
           </motion.div>

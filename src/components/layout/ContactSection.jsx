@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, User, MessageSquare, Send } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { isValidAustralianPhone } from '../../utils/phoneValidation';
+import { telHref, useSiteSettings } from '../../hooks/useSiteContent';
 
 export function ContactSection() {
+  const { phone, email, address, hours_weekdays, hours_saturday, hours_sunday } = useSiteSettings();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -48,7 +50,7 @@ export function ContactSection() {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
-      const recipient = 'drdrinchhendorji@gmail.com';
+      const recipient = email;
       const subject = encodeURIComponent(formData.subject);
       const body = encodeURIComponent(
         `Name: ${formData.name}\n` +
@@ -76,10 +78,10 @@ export function ContactSection() {
                 <h3 className="font-bold text-sm text-slate-900">Phone</h3>
                 <p className="text-sm text-slate-600 mb-1">Mon-Fri from 8am to 6pm</p>
                 <a
-                  href="tel:0451270951"
+                  href={telHref(phone)}
                   className="text-sm text-accent font-semibold hover:underline"
                 >
-                  0451 270 951
+                  {phone}
                 </a>
               </div>
             </div>
@@ -92,10 +94,10 @@ export function ContactSection() {
                 <h3 className="font-bold text-sm text-slate-900">Email</h3>
                 <p className="text-sm text-slate-600 mb-1">We'll respond within 24 hours</p>
                 <a
-                  href="mailto:drdrinchhendorji@gmail.com"
+                  href={`mailto:${email}`}
                   className="text-sm text-accent font-semibold hover:underline"
                 >
-                  drdrinchhendorji@gmail.com
+                  {email}
                 </a>
               </div>
             </div>
@@ -106,7 +108,7 @@ export function ContactSection() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-slate-900">Office</h3>
-                <p className="text-sm text-slate-600">Perth Western Australia</p>
+                <p className="text-sm text-slate-600">{address}</p>
               </div>
             </div>
 
@@ -116,9 +118,9 @@ export function ContactSection() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-slate-900">Operating Hours</h3>
-                <p className="text-sm text-slate-600">Monday - Friday: 7:00 AM - 5:00 PM</p>
-                <p className="text-sm text-slate-600">Saturday: 8:00 AM - 1:00 PM</p>
-                <p className="text-sm text-slate-600">Sunday: Closed</p>
+                {[hours_weekdays, hours_saturday, hours_sunday].filter(Boolean).map((line) => (
+                  <p key={line} className="text-sm text-slate-600">{line}</p>
+                ))}
               </div>
             </div>
           </div>
