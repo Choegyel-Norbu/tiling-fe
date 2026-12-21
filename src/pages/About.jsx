@@ -38,7 +38,6 @@ export function About() {
   const stats = [
     { value: '4+', label: 'Years in the trade' },
     { value: String(services.length), label: 'Specialist services' },
-    { value: '1 yr', label: 'Workmanship warranty' },
     { value: 'Free', label: 'Inspection and quote' },
   ];
 
@@ -56,7 +55,7 @@ export function About() {
     {
       icon: ShieldCheck,
       title: 'Work that is backed',
-      text: 'All work complies with Australian Standards and comes with a 1-year workmanship warranty.'
+      text: 'All work complies with Australian Standards.'
     },
   ];
 
@@ -126,7 +125,7 @@ export function About() {
       </section>
 
       <section className="border-y border-slate-200 bg-slate-50">
-        <dl className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-200">
+        <dl className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-3 divide-x divide-slate-200">
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col py-8 px-4 md:px-8 text-center md:text-left">
               <dt className="text-sm text-slate-500 mt-1 order-2">{stat.label}</dt>
