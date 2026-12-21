@@ -97,7 +97,6 @@ const timeSlots = [
 
 const assurances = [
   'Free inspection and quote',
-  '1-year workmanship warranty',
   'Licensed, insured local team',
 ];
 
