@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useSiteContent } from '../../hooks/useSiteContent';
 
 const SQRT_5000 = Math.sqrt(5000);
 
@@ -8,7 +9,7 @@ const SQRT_5000 = Math.sqrt(5000);
 const testimonials = [
   {
     tempId: 0,
-    testimonial: "Himalayan transformed our outdated bathroom into a masterpiece. The team was professional, punctual, and the finish is flawless.",
+    testimonial: "Foskong transformed our outdated bathroom into a masterpiece. The team was professional, punctual, and the finish is flawless.",
     by: "Sarah M., Bondi Junction",
     imgSrc: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face"
   },
@@ -44,13 +45,13 @@ const testimonials = [
   },
   {
     tempId: 6,
-    testimonial: "Took some convincing, but now that we're using Himalayan, we're never going back. Quality work every time.",
+    testimonial: "Took some convincing, but now that we're using Foskong, we're never going back. Quality work every time.",
     by: "Lisa W., Paddington",
     imgSrc: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 7,
-    testimonial: "The efficiency gains we've seen with Himalayan are off the charts! They completed our renovation ahead of schedule.",
+    testimonial: "The efficiency gains we've seen with Foskong are off the charts! They completed our renovation ahead of schedule.",
     by: "James H., Chatswood",
     imgSrc: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face"
   },
@@ -62,13 +63,13 @@ const testimonials = [
   },
   {
     tempId: 9,
-    testimonial: "I switched to Himalayan 2 years ago and never looked back. Consistent quality and reliability.",
+    testimonial: "I switched to Foskong 2 years ago and never looked back. Consistent quality and reliability.",
     by: "Peter S., Mosman",
     imgSrc: "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 10,
-    testimonial: "I've been searching for a solution like Himalayan for YEARS. So glad I finally found one!",
+    testimonial: "I've been searching for a solution like Foskong for YEARS. So glad I finally found one!",
     by: "Amanda C., Double Bay",
     imgSrc: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&h=150&fit=crop&crop=face"
   },
@@ -80,49 +81,49 @@ const testimonials = [
   },
   {
     tempId: 12,
-    testimonial: "Himalayan's customer support is unparalleled. They're always there when we need them.",
+    testimonial: "Foskong's customer support is unparalleled. They're always there when we need them.",
     by: "Sophie K., Balmain",
     imgSrc: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 13,
-    testimonial: "The efficiency gains we've seen since implementing Himalayan are off the charts!",
+    testimonial: "The efficiency gains we've seen since implementing Foskong are off the charts!",
     by: "Tom R., Newtown",
     imgSrc: "https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 14,
-    testimonial: "Himalayan has revolutionized how we handle our renovation projects. It's a game-changer!",
+    testimonial: "Foskong has revolutionized how we handle our renovation projects. It's a game-changer!",
     by: "Emma D., Glebe",
     imgSrc: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 15,
-    testimonial: "The scalability of Himalayan's solution is impressive. It grows with our business seamlessly.",
+    testimonial: "The scalability of Foskong's solution is impressive. It grows with our business seamlessly.",
     by: "Chris B., Leichhardt",
     imgSrc: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 16,
-    testimonial: "I appreciate how Himalayan continually innovates. They're always one step ahead.",
+    testimonial: "I appreciate how Foskong continually innovates. They're always one step ahead.",
     by: "Nicole F., Camperdown",
     imgSrc: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 17,
-    testimonial: "The ROI we've seen with Himalayan is incredible. It's paid for itself many times over.",
+    testimonial: "The ROI we've seen with Foskong is incredible. It's paid for itself many times over.",
     by: "Mark J., Annandale",
     imgSrc: "https://images.unsplash.com/photo-1506863530036-1efeddceb993?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 18,
-    testimonial: "Himalayan's platform is so robust, yet easy to use. It's the perfect balance of quality and service.",
+    testimonial: "Foskong's platform is so robust, yet easy to use. It's the perfect balance of quality and service.",
     by: "Rachel T., Marrickville",
     imgSrc: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=150&h=150&fit=crop&crop=face"
   },
   {
     tempId: 19,
-    testimonial: "We've tried many solutions, but Himalayan stands out in terms of reliability and performance.",
+    testimonial: "We've tried many solutions, but Foskong stands out in terms of reliability and performance.",
     by: "Alex N., Enmore",
     imgSrc: "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=150&h=150&fit=crop&crop=face"
   }
@@ -162,14 +163,26 @@ const TestimonialCard = ({ position, testimonial, handleMove, cardSize }) => {
           height: 2
         }}
       />
-      <img
-        src={testimonial.imgSrc}
-        alt={testimonial.by.split(',')[0]}
-        className="mb-4 h-14 w-12 bg-muted object-cover object-top"
-        style={{
-          boxShadow: "3px 3px 0px rgb(248 250 252)"
-        }}
-      />
+      {testimonial.imgSrc ? (
+        <img
+          src={testimonial.imgSrc}
+          alt={testimonial.by.split(',')[0]}
+          className="mb-4 h-14 w-12 bg-muted object-cover object-top"
+          style={{
+            boxShadow: "3px 3px 0px rgb(248 250 252)"
+          }}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="mb-4 flex h-14 w-12 items-center justify-center bg-muted text-lg font-semibold text-slate-600"
+          style={{
+            boxShadow: "3px 3px 0px rgb(248 250 252)"
+          }}
+        >
+          {testimonial.by.charAt(0)}
+        </div>
+      )}
       <h3 className={cn(
         "text-base sm:text-xl font-medium",
         isCenter ? "text-primary-foreground" : "text-foreground"
@@ -186,9 +199,23 @@ const TestimonialCard = ({ position, testimonial, handleMove, cardSize }) => {
   );
 };
 
+const toCard = (item, index) => ({
+  tempId: index,
+  testimonial: item.quote,
+  by: item.location ? `${item.authorName}, ${item.location}` : item.authorName,
+  imgSrc: item.photoUrl,
+});
+
 export const StaggerTestimonials = () => {
+  const content = useSiteContent('testimonials', null);
+  const items = content ? content.map(toCard) : testimonials;
+  if (items.length === 0) return null;
+  return <TestimonialCarousel key={content ? 'managed' : 'fallback'} items={items} />;
+};
+
+const TestimonialCarousel = ({ items }) => {
   const [cardSize, setCardSize] = useState(365);
-  const [testimonialsList, setTestimonialsList] = useState(testimonials);
+  const [testimonialsList, setTestimonialsList] = useState(items);
 
   const handleMove = (steps) => {
     const newList = [...testimonialsList];

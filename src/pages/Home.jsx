@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle, Clock, Award, Shield, ArrowRight, Star, Grid3X3, Droplets, Layers, Paintbrush, Square } from 'lucide-react';
+import { Clock, Award, Shield, ArrowRight, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { BentoGrid, BentoCard } from '../components/ui/bento-grid';
+import { BentoCard } from '../components/ui/bento-grid';
 import CaseStudies from '../components/ui/case-studies';
 import GalleryHoverCarousel from '../components/ui/gallery-hover-carousel';
 import { PixelTrail } from '../components/ui/pixel-trail';
@@ -12,56 +12,48 @@ import { useScreenSize } from '../hooks/use-screen-size';
 import { reviews } from '../data/reviews';
 import { projects } from '../data/projects';
 import { SEO, SEO_CONFIG } from '../components/utils/SEO';
-
-const features = [
-  {
-    Icon: Grid3X3,
-    name: "Tiling and Renovation",
-    description: "Complete tiling and renovation services for all interior spaces with expert installation.",
-    href: "/services#tiling-renovation",
-    cta: "View Service",
-    background: <img src="/bathroom1.jpeg" className="absolute inset-0 opacity-60 w-full h-full object-cover" alt="Tiling and Renovation" />,
-    className: "lg:row-start-1 lg:row-end-4 lg:col-start-2 lg:col-end-3",
-  },
-  {
-    Icon: Droplets,
-    name: "Waterproofing",
-    description: "Certified waterproofing services to prevent leaks and structural damage.",
-    href: "/services#waterproofing",
-    cta: "View Service",
-    background: <img src="/waterproofing.jpeg" className="absolute inset-0 opacity-60 w-full h-full object-cover" alt="Waterproofing" />,
-    className: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
-  },
-  {
-    Icon: Layers,
-    name: "Screeding",
-    description: "Professional floor screeding for level, smooth surfaces ready for installation.",
-    href: "/services#screeding",
-    cta: "View Service",
-    background: <img src="/corridors.jpeg" className="absolute inset-0 opacity-60 w-full h-full object-cover" alt="Screeding" />,
-    className: "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4",
-  },
-  {
-    Icon: Paintbrush,
-    name: "Grouting",
-    description: "Expert grouting services including new installations and restoration.",
-    href: "/services#grouting",
-    cta: "View Service",
-    background: <img src="/bathroom3.jpeg" className="absolute inset-0 opacity-60 w-full h-full object-cover" alt="Grouting" />,
-    className: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
-  },
-  {
-    Icon: Square,
-    name: "Vinyls and Hybrid Flooring",
-    description: "Professional installation of luxury vinyl planks and hybrid flooring solutions.",
-    href: "/services#vinyl-hybrid-flooring",
-    cta: "View Service",
-    background: <img src="/livingroom.jpeg" className="absolute inset-0 opacity-60 w-full h-full object-cover" alt="Vinyls and Hybrid Flooring" />,
-    className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
-  },
-];
+import { useSiteSettings } from '../hooks/useSiteContent';
+import { useServices } from '../hooks/useServices';
 
 export function Home() {
+  const { licence_number } = useSiteSettings();
+  const services = useServices();
+  const scrollerRef = useRef(null);
+  const [scrollState, setScrollState] = useState({ canPrev: false, canNext: false });
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setScrollState({
+      canPrev: el.scrollLeft > 4,
+      canNext: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return undefined;
+    const observer = new ResizeObserver(updateScrollState);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [updateScrollState, services.length]);
+
+  const scrollServices = (direction) => {
+    const el = scrollerRef.current;
+    el?.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+
+  const features = services.map((service) => ({
+    Icon: service.icon,
+    name: service.title,
+    description: service.summary,
+    href: `/services#${service.id}`,
+    cta: "View Service",
+    background: service.image
+      ? <img src={service.image} className="absolute inset-0 opacity-60 w-full h-full object-cover" alt={service.title} />
+      : null,
+    className: "h-[22rem] w-[85%] shrink-0 snap-start sm:w-80 lg:w-96",
+  }));
   const screenSize = useScreenSize();
 
   return (
@@ -83,10 +75,8 @@ export function Home() {
             </div>
 
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 mb-6 leading-tight tracking-tight">
-              Himalayan Tiling <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-yellow-600">
-                Masterfully Crafted
-              </span>
+              <span className="text-brand">Foskong</span> Tiling and Construction <br/>
+              Masterfully Crafted
             </h1>
             
             <p className="text-sm text-slate-600 mb-10 leading-relaxed max-w-2xl font-light">
@@ -114,21 +104,14 @@ export function Home() {
                 <Shield className="h-6 w-6 text-accent" />
                 <div>
                   <span className="block text-slate-900 font-semibold">Fully Licensed</span>
-                  <span className="text-xs text-slate-500">Lic No. 123456C</span>
+                  <span className="text-xs text-slate-500">Lic No. {licence_number}</span>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <Award className="h-6 w-6 text-accent" />
                 <div>
-                  <span className="block text-slate-900 font-semibold">2+ Years</span>
+                  <span className="block text-slate-900 font-semibold">4+ Years</span>
                   <span className="text-xs text-slate-500">Experience</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <CheckCircle className="h-6 w-6 text-accent" />
-                <div>
-                  <span className="block text-slate-900 font-semibold">1 Year Warranty</span>
-                  <span className="text-xs text-slate-500">On All Workmanship</span>
                 </div>
               </div>
             </div>
@@ -146,11 +129,40 @@ export function Home() {
             </p>
           </div>
 
-          <BentoGrid className="lg:grid-rows-3">
-            {features.map((feature) => (
-              <BentoCard key={feature.name} {...feature} />
-            ))}
-          </BentoGrid>
+          <div className="relative">
+            <div
+              ref={scrollerRef}
+              onScroll={updateScrollState}
+              aria-label="Our services"
+              role="region"
+              tabIndex={0}
+              className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-xl"
+            >
+              {features.map((feature) => (
+                <BentoCard key={feature.href} {...feature} />
+              ))}
+            </div>
+            <div className="mt-6 hidden items-center justify-center gap-3 md:flex">
+              <button
+                type="button"
+                onClick={() => scrollServices(-1)}
+                disabled={!scrollState.canPrev}
+                aria-label="Previous services"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 text-slate-700 transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-300 disabled:hover:text-slate-700"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollServices(1)}
+                disabled={!scrollState.canNext}
+                aria-label="Next services"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 text-slate-700 transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-300 disabled:hover:text-slate-700"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
           
           <div className="mt-12 text-center">
             <Link to="/services">

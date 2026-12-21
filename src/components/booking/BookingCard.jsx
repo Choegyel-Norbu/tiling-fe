@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { cn } from '../../utils/cn';
-import { services } from '../../data/services';
+import { serviceTitle, useServices } from '../../hooks/useServices';
 import { formatAustralianPhone } from '../../utils/phoneValidation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8082/api';
@@ -125,6 +125,7 @@ function formatFileSize(bytes) {
 // --- Main Component ---
 
 export function BookingCard({ booking, isExpanded, onToggle, onEdit, onRate }) {
+  const services = useServices();
   const cardRef = useRef(null);
   const service = services.find(s => s.id === booking.serviceId);
   const formattedDate = new Date(booking.preferredDate).toLocaleDateString('en-AU', {
@@ -175,7 +176,7 @@ export function BookingCard({ booking, isExpanded, onToggle, onEdit, onRate }) {
             
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <h3 className="text-lg font-bold text-slate-900">{service?.title || booking.serviceId}</h3>
+                <h3 className="text-lg font-bold text-slate-900">{service?.title || serviceTitle(services, booking.serviceId)}</h3>
                 <StatusBadge status={booking.status} />
               </div>
               <p className="text-xs font-mono text-slate-500">REF: {booking.bookingRef}</p>

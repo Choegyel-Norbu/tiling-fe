@@ -48,6 +48,9 @@ async function apiRequest(endpoint, options = {}) {
 
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    if (response.status === 204) {
+      return { success: true };
+    }
     const data = await response.json();
 
     // Handle non-200 status codes
@@ -571,3 +574,77 @@ export const notificationsAPI = {
 
 export default apiRequest;
 
+const contentResource = (name) => ({
+  list() {
+    return apiRequest(`/admin/content/${name}`, { method: 'GET' });
+  },
+  create(item) {
+    return apiRequest(`/admin/content/${name}`, { method: 'POST', body: JSON.stringify(item) });
+  },
+  update(id, item) {
+    return apiRequest(`/admin/content/${name}/${id}`, { method: 'PUT', body: JSON.stringify(item) });
+  },
+  remove(id) {
+    return apiRequest(`/admin/content/${name}/${id}`, { method: 'DELETE' });
+  },
+});
+
+export const contentAPI = {
+  getGallery() {
+    return apiRequest('/content/gallery', { method: 'GET' });
+  },
+  getTeam() {
+    return apiRequest('/content/team', { method: 'GET' });
+  },
+  getTestimonials() {
+    return apiRequest('/content/testimonials', { method: 'GET' });
+  },
+  getSettings() {
+    return apiRequest('/content/settings', { method: 'GET' });
+  },
+  getServices() {
+    return apiRequest('/content/services', { method: 'GET' });
+  },
+  getGalleryCategories() {
+    return apiRequest('/content/gallery-categories', { method: 'GET' });
+  },
+  admin: {
+    services: contentResource('services'),
+    galleryCategories: contentResource('gallery-categories'),
+    gallery: contentResource('gallery'),
+    team: contentResource('team'),
+    testimonials: contentResource('testimonials'),
+    getSettings() {
+      return apiRequest('/admin/content/settings', { method: 'GET' });
+    },
+    updateSettings(settings) {
+      return apiRequest('/admin/content/settings', { method: 'PUT', body: JSON.stringify(settings) });
+    },
+    async upload(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch(`${API_BASE_URL}/admin/content/uploads`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authStorage.getToken()}` },
+        body: formData,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          handleUnauthorized();
+        }
+        throw new Error(data.error?.message || `Upload failed. Status: ${response.status}`);
+      }
+      return data.data.url;
+    },
+  },
+};
+
+export const settingsAPI = {
+  getNotifications() {
+    return apiRequest('/admin/settings/notifications', { method: 'GET' });
+  },
+  updateNotifications(emailEnabled) {
+    return apiRequest('/admin/settings/notifications', { method: 'PUT', body: JSON.stringify({ emailEnabled }) });
+  },
+};

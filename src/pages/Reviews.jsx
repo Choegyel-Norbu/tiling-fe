@@ -1,9 +1,14 @@
 import React from 'react';
 import { Star, Quote } from 'lucide-react';
-import { reviews } from '../data/reviews';
+import { reviews as fallbackReviews } from '../data/reviews';
+import { useSiteContent } from '../hooks/useSiteContent';
 import { SEO, SEO_CONFIG } from '../components/utils/SEO';
 
 export function Reviews() {
+  const content = useSiteContent('testimonials', null);
+  const reviews = content
+    ? content.map((item) => ({ id: item.id, name: item.authorName, suburb: item.location, rating: item.rating, text: item.quote }))
+    : fallbackReviews;
   return (
     <div className="bg-white min-h-screen">
       <SEO {...SEO_CONFIG.reviews} />
@@ -47,7 +52,7 @@ export function Reviews() {
               </div>
             ))}
             {/* Mock more reviews to fill grid */}
-            {[1, 2, 3].map((i) => (
+            {!content && [1, 2, 3].map((i) => (
                <div key={`mock-${i}`} className="bg-slate-50 p-8 rounded-xl border border-slate-100 relative opacity-60">
                 <Quote className="h-10 w-10 text-accent/20 absolute top-6 right-6" />
                 <div className="flex gap-1 text-yellow-500 mb-4">

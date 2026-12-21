@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar as CalendarIcon, List, Settings, Search, Bell, User, CheckCircle, XCircle, Clock, AlertCircle, LogOut, Loader2, Phone, Mail, MapPin, Menu, X, Ban, Home, Eye, Image as ImageIcon, FileText, ExternalLink, MoreVertical, ChevronDown } from 'lucide-react';
+import { Calendar as CalendarIcon, List, Settings, Search, Bell, User, CheckCircle, XCircle, Clock, AlertCircle, LogOut, Loader2, Phone, Mail, MapPin, Menu, X, Ban, Home, Eye, Image as ImageIcon, FileText, ExternalLink, MoreVertical, ChevronDown, LayoutGrid } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../utils/cn';
 import { useAuth } from '../context/AuthContext';
-import { bookingAPI, notificationsAPI } from '../services/api';
-import { services } from '../data/services';
+import { bookingAPI, notificationsAPI, settingsAPI } from '../services/api';
+import { serviceTitle, useServices } from '../hooks/useServices';
 import { Dialog } from '../components/ui/Dialog';
 import { CalendarView } from '../components/admin/CalendarView';
+import { ContentManager } from '../components/admin/ContentManager';
 
 export function Admin() {
+  const services = useServices();
   const [activeTab, setActiveTab] = useState('bookings');
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +41,30 @@ export function Admin() {
   const [notificationsPage, setNotificationsPage] = useState(0);
   const [notificationsTotalPages, setNotificationsTotalPages] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [emailEnabled, setEmailEnabled] = useState(null);
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
+  const [emailSettingError, setEmailSettingError] = useState(null);
+
+  useEffect(() => {
+    if (activeTab !== 'settings') return;
+    settingsAPI.getNotifications()
+      .then((response) => setEmailEnabled(response.data.emailEnabled))
+      .catch((err) => setEmailSettingError(err.message));
+  }, [activeTab]);
+
+  const toggleEmailNotifications = async () => {
+    const next = !emailEnabled;
+    setIsSavingEmail(true);
+    setEmailSettingError(null);
+    try {
+      const response = await settingsAPI.updateNotifications(next);
+      setEmailEnabled(response.data.emailEnabled);
+    } catch (err) {
+      setEmailSettingError(err.message);
+    } finally {
+      setIsSavingEmail(false);
+    }
+  };
   const [expandedNotificationId, setExpandedNotificationId] = useState(null);
   
   const { user, logout } = useAuth();
@@ -318,8 +344,7 @@ export function Admin() {
 
   // Get service name from serviceId
   const getServiceName = (serviceId) => {
-    const service = services.find(s => s.id === serviceId);
-    return service ? service.title : serviceId;
+    return serviceTitle(services, serviceId);
   };
 
   // Format date for display
@@ -400,7 +425,7 @@ export function Admin() {
       {/* Sidebar - Desktop */}
       <aside className="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col h-screen flex-shrink-0">
         <div className="p-6">
-          <h1 className="text-2xl font-bold text-white tracking-tight">Himalayan Admin</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Foskong Admin</h1>
         </div>
         <nav className="flex-1 px-4 space-y-2">
           <button 
@@ -444,6 +469,16 @@ export function Admin() {
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
+          </button>
+          <button 
+            onClick={() => handleTabChange('content')}
+            className={cn(
+              "flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-sm",
+              activeTab === 'content' ? "bg-accent text-white" : "hover:bg-slate-800"
+            )}
+          >
+            <LayoutGrid className="h-5 w-5" />
+            Content
           </button>
           <button 
             onClick={() => handleTabChange('settings')}
@@ -490,7 +525,7 @@ export function Admin() {
         isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 flex items-center justify-between border-b border-slate-800">
-          <h1 className="text-xl font-bold text-white tracking-tight">Himalayan Admin</h1>
+          <h1 className="text-xl font-bold text-white tracking-tight">Foskong Admin</h1>
           <button
             onClick={() => setIsMobileMenuOpen(false)}
             className="p-2 hover:bg-slate-800 rounded-lg transition-colors"
@@ -540,6 +575,16 @@ export function Admin() {
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
+          </button>
+          <button 
+            onClick={() => handleTabChange('content')}
+            className={cn(
+              "flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-sm",
+              activeTab === 'content' ? "bg-accent text-white" : "hover:bg-slate-800"
+            )}
+          >
+            <LayoutGrid className="h-5 w-5" />
+            Content
           </button>
           <button 
             onClick={() => handleTabChange('settings')}
@@ -903,6 +948,10 @@ export function Admin() {
             <CalendarView />
           )}
 
+          {activeTab === 'content' && (
+            <ContentManager />
+          )}
+
           {activeTab === 'notifications' && (
             <>
               {isLoadingNotifications ? (
@@ -1085,26 +1134,48 @@ export function Admin() {
           {activeTab === 'settings' && (
              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 max-w-2xl">
                <h3 className="text-base md:text-lg font-bold text-slate-900 mb-6">System Settings</h3>
-               <div className="space-y-4">
-                 <div className="flex items-center justify-between py-4 border-b border-slate-100">
-                   <div className="flex-1 pr-4">
-                     <p className="font-medium text-slate-900 text-sm md:text-base">Email Notifications</p>
-                     <p className="text-xs md:text-sm text-slate-500 mt-1">Receive emails for new bookings</p>
-                   </div>
-                   <div className="w-10 h-6 bg-accent rounded-full relative cursor-pointer flex-shrink-0">
-                     <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
-                   </div>
+               <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+                 <div>
+                   <p className="font-medium text-slate-900 text-sm md:text-base">Email Notifications</p>
+                   <p id="email-notifications-help" className="text-xs md:text-sm text-slate-500 mt-1">
+                     {emailEnabled === false ? 'Switched off. No booking emails are being sent.' : 'Sent automatically for every booking.'}
+                   </p>
+                   {emailSettingError && <p className="text-xs text-red-600 mt-1">{emailSettingError}</p>}
                  </div>
-                 <div className="flex items-center justify-between py-4 border-b border-slate-100">
-                   <div className="flex-1 pr-4">
-                     <p className="font-medium text-slate-900 text-sm md:text-base">SMS Notifications</p>
-                     <p className="text-xs md:text-sm text-slate-500 mt-1">Send SMS to customers</p>
-                   </div>
-                    <div className="w-10 h-6 bg-slate-200 rounded-full relative cursor-pointer flex-shrink-0">
-                     <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full"></div>
-                   </div>
-                 </div>
+                 <button
+                   type="button"
+                   role="switch"
+                   aria-checked={emailEnabled === true}
+                   aria-label="Email notifications"
+                   aria-describedby="email-notifications-help"
+                   onClick={toggleEmailNotifications}
+                   disabled={emailEnabled === null || isSavingEmail}
+                   className={cn(
+                     "relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                     emailEnabled ? "bg-accent" : "bg-slate-300"
+                   )}
+                 >
+                   <span className={cn(
+                     "absolute top-1 left-1 h-4 w-4 rounded-full bg-white shadow transition-transform",
+                     emailEnabled && "translate-x-5"
+                   )} />
+                 </button>
                </div>
+               <ul className={cn("divide-y divide-slate-100 transition-opacity", emailEnabled === false && "opacity-50")}>
+                 {[
+                   ['New booking received', 'Sent to the admin email when a customer books'],
+                   ['Booking confirmation', 'Sent to the customer after they book'],
+                   ['Booking status update', 'Sent to the customer when you change a booking status'],
+                 ].map(([title, description]) => (
+                   <li key={title} className="flex items-start gap-3 py-3">
+                     <Mail className="h-4 w-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                     <div>
+                       <p className="text-sm font-medium text-slate-800">{title}</p>
+                       <p className="text-xs md:text-sm text-slate-500">{description}</p>
+                     </div>
+                   </li>
+                 ))}
+               </ul>
              </div>
           )}
         </div>

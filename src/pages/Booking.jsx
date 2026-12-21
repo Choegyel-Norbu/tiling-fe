@@ -11,19 +11,23 @@ import { isInAppBrowser } from '../utils/inAppBrowser';
 import { Dialog } from '../components/ui/Dialog';
 import { Loader2, User, AlertCircle } from 'lucide-react';
 import { SEO, SEO_CONFIG } from '../components/utils/SEO';
+import { telHref, useSiteSettings } from '../hooks/useSiteContent';
+
+const RESTRICT_TO_AUSTRALIA = import.meta.env.VITE_RESTRICT_TO_AUSTRALIA !== 'false';
 
 export function Booking() {
+  const { phone } = useSiteSettings();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [loginError, setLoginError] = useState(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const navigate = useNavigate();
   
   // ============================================================================
-  // AUSTRALIA-ONLY IP FILTER - ENABLED
+  // AUSTRALIA-ONLY IP FILTER - toggled by VITE_RESTRICT_TO_AUSTRALIA
   // ============================================================================
   // This geolocation check restricts booking access to Australian users only.
   // ============================================================================
-  const { country, isLoading: isGeolocationLoading } = useGeolocation();
+  const { country, isLoading: isGeolocationLoading } = useGeolocation(RESTRICT_TO_AUSTRALIA);
   
   const { isAuthenticated, login, isLoading: isAuthLoading } = useAuth();
   const { showToast } = useToast();
@@ -32,7 +36,7 @@ export function Booking() {
   // Show loading state while detecting location or checking auth
   if (isGeolocationLoading || isAuthLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-12 w-12 text-accent animate-spin mx-auto mb-4" />
           <p className="text-slate-600 font-medium">Checking service availability...</p>
@@ -90,12 +94,12 @@ export function Booking() {
       <SEO {...SEO_CONFIG.booking} />
       {/* Only show booking form if authenticated */}
       {isAuthenticated ? (
-        <div className="bg-slate-50 min-h-screen py-12">
+        <div className="bg-white min-h-screen py-10 md:py-14">
           <div className="container mx-auto px-4">
             {!isSubmitted && (
-              <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-slate-900 mb-4">Book a Service</h1>
-                <p className="text-sm text-slate-600 max-w-2xl mx-auto">
+              <div className="max-w-6xl mx-auto mb-8 md:mb-10">
+                <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Book a Service</h1>
+                <p className="text-slate-600 max-w-2xl">
                   Schedule a free inspection or job booking in under 2 minutes. 
                   Tell us what you need and we'll take care of the rest.
                 </p>
@@ -105,9 +109,9 @@ export function Booking() {
             <BookingForm onSubmitted={setIsSubmitted} />
             
             {!isSubmitted && (
-              <div className="max-w-3xl mx-auto mt-8 text-center text-sm text-slate-500">
+              <div className="lg:hidden max-w-3xl mx-auto mt-8 text-center text-sm text-slate-500">
                 <p>
-                  Need help? Call us directly on <a href="tel:0451270951" className="text-accent font-bold">0451 270 951</a>
+                  Need help? Call us directly on <a href={telHref(phone)} className="text-accent font-bold">{phone}</a>
                 </p>
               </div>
             )}
@@ -115,7 +119,7 @@ export function Booking() {
         </div>
       ) : (
         // Show empty state while sign-in dialog is displayed
-        <div className="bg-slate-50 min-h-screen" />
+        <div className="bg-white min-h-screen" />
       )}
 
       {/* Show login dialog if not authenticated (only for Australian users) */}

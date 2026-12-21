@@ -4,9 +4,10 @@ import { startOfMonth, endOfMonth, eachDayOfInterval, format, isSameMonth, isSam
 import { cn } from '../../utils/cn';
 import { bookingAPI } from '../../services/api';
 import { Dialog } from '../ui/Dialog';
-import { services } from '../../data/services';
+import { serviceTitle, useServices } from '../../hooks/useServices';
 
 export function CalendarView() {
+  const services = useServices();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [blockedDates, setBlockedDates] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -78,7 +79,7 @@ export function CalendarView() {
   };
 
   const getServiceTitle = (id) => {
-    return services.find(s => s.id === id)?.title || id;
+    return serviceTitle(services, id);
   };
 
   if (isLoading && !blockedDates.length) {

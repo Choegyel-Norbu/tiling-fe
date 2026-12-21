@@ -4,15 +4,17 @@ import { useState, useEffect } from 'react';
  * Hook to detect user's country based on IP geolocation
  * Returns country code and loading state
  * 
- * NOTE: This hook is currently disabled in Booking.jsx (commented out).
- * To re-enable Australia-only IP filtering, uncomment the usage in Booking.jsx
+ * NOTE: Australia-only IP filtering is toggled by VITE_RESTRICT_TO_AUSTRALIA.
+ * Set it to "false" to disable the lookup and the restriction.
  */
-export function useGeolocation() {
+export function useGeolocation(enabled = true) {
   const [country, setCountry] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(enabled);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const detectCountry = async () => {
       try {
         setIsLoading(true);
@@ -42,7 +44,7 @@ export function useGeolocation() {
     };
 
     detectCountry();
-  }, []);
+  }, [enabled]);
 
   return { country, isLoading, error };
 }
