@@ -75,8 +75,8 @@ export function Home() {
             </div>
 
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 mb-6 leading-tight tracking-tight">
-              <span className="text-brand">Foskong</span> Tiling and Construction <br/>
-              Masterfully Crafted
+              <span className="text-blue-700">Foskong</span> Tiling and Construction <br/>
+              <span className="text-accent">Masterfully Crafted</span>
             </h1>
             
             <p className="text-sm text-slate-600 mb-10 leading-relaxed max-w-2xl font-light">
