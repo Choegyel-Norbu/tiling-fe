@@ -317,49 +317,50 @@ export function UpdateBookingDialog({ booking, isOpen, onClose, onUpdateSuccess 
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title={`Update Booking - ${booking.bookingRef}`}
+      maxWidth="lg"
+      title={`Edit Booking · ${booking.bookingRef}`}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3 text-sm">
-            <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-            <p className="text-red-600">{error}</p>
+          <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-start gap-3 text-sm">
+            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+            <p className="text-rose-700">{error}</p>
           </div>
         )}
 
         {/* File Deletion Loading Message */}
         {deletionMessage && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center gap-3 text-sm">
-            <Loader2 className="h-5 w-5 text-blue-600 shrink-0 animate-spin" />
-            <p className="text-blue-700 font-medium">{deletionMessage}</p>
+          <div className="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex items-center gap-3 text-sm">
+            <Loader2 className="h-4 w-4 text-sky-600 shrink-0 animate-spin" />
+            <p className="text-sky-800 font-medium">{deletionMessage}</p>
           </div>
         )}
 
         {/* Schedule Section */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider">Schedule</h3>
-          <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-3.5">
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Schedule</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-900 mb-2">Preferred Date</label>
+              <label className="block text-sm font-medium text-slate-800 mb-1.5">Preferred Date</label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-2.5 h-5 w-5 text-slate-400" />
+                <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
                 <input
                   type="date"
                   value={formData.date || ''}
                   onChange={(e) => handleChange('date', e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
                   required
-                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
+                  className="w-full h-10 pl-9 pr-3 rounded-xl border border-stone-300 text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-900 mb-2">Time Slot</label>
+              <label className="block text-sm font-medium text-slate-800 mb-1.5">Time Window</label>
               <select
                 value={formData.timeSlot || ''}
                 onChange={(e) => handleChange('timeSlot', e.target.value)}
                 required
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all appearance-none bg-white"
+                className="w-full h-10 px-3.5 rounded-xl border border-stone-300 text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all bg-white"
               >
                 <option value="">Select time...</option>
                 <option value="morning">Morning (8am - 12pm)</option>
@@ -371,53 +372,62 @@ export function UpdateBookingDialog({ booking, isOpen, onClose, onUpdateSuccess 
         </div>
 
         {/* Job Details Section */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider">Job Details</h3>
+        <div className="space-y-3.5 pt-2 border-t border-stone-100">
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Job Details</h3>
           
           <div>
-            <label className="block text-sm font-semibold text-slate-900 mb-2">Job Size</label>
-            <div className="grid grid-cols-3 gap-3">
-              {['Small', 'Medium', 'Large'].map((size) => (
-                <label
-                  key={size}
-                  className={cn(
-                    "flex flex-col items-center justify-center p-3 border rounded-lg cursor-pointer transition-all",
-                    formData.jobSize === size.toLowerCase()
-                      ? "border-accent bg-accent/5 text-accent"
-                      : "border-slate-200 hover:bg-slate-50 text-slate-600"
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="jobSize"
-                    value={size.toLowerCase()}
-                    checked={formData.jobSize === size.toLowerCase()}
-                    onChange={(e) => handleChange('jobSize', e.target.value)}
-                    className="sr-only"
-                  />
-                  <span className="font-semibold text-sm">{size}</span>
-                </label>
-              ))}
+            <label className="block text-sm font-medium text-slate-800 mb-1.5">Job Scope</label>
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                { label: 'Small', hint: 'Repair / splashback' },
+                { label: 'Medium', hint: 'Single room' },
+                { label: 'Large', hint: 'Multi-area' },
+              ].map((size) => {
+                const value = size.label.toLowerCase();
+                const selected = formData.jobSize === value;
+                return (
+                  <label
+                    key={size.label}
+                    className={cn(
+                      "flex flex-col items-center justify-center p-3 border rounded-xl cursor-pointer transition-all text-center",
+                      selected
+                        ? "border-accent bg-amber-50/70 text-amber-950 ring-1 ring-accent/30"
+                        : "border-stone-200 hover:bg-stone-50 text-slate-600"
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="jobSize"
+                      value={value}
+                      checked={selected}
+                      onChange={(e) => handleChange('jobSize', e.target.value)}
+                      className="sr-only"
+                    />
+                    <span className="font-semibold text-sm">{size.label}</span>
+                    <span className="text-[11px] text-slate-500 mt-0.5 hidden sm:block">{size.hint}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-900 mb-2">Suburb</label>
+              <label className="block text-sm font-medium text-slate-800 mb-1.5">Suburb</label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-2.5 h-5 w-5 text-slate-400" />
+                <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   value={formData.suburb || ''}
                   onChange={(e) => handleChange('suburb', e.target.value)}
                   required
-                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 focus:border-accent focus:ring-1 focus:ring-accent outline-none"
+                  className="w-full h-10 pl-9 pr-3 rounded-xl border border-stone-300 text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none"
                   placeholder="Suburb"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-900 mb-2">Postcode</label>
+              <label className="block text-sm font-medium text-slate-800 mb-1.5">Postcode</label>
               <input
                 type="text"
                 value={formData.postcode || ''}
@@ -425,35 +435,35 @@ export function UpdateBookingDialog({ booking, isOpen, onClose, onUpdateSuccess 
                 required
                 pattern="[0-9]{4}"
                 maxLength={4}
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:border-accent focus:ring-1 focus:ring-accent outline-none"
-                placeholder="0000"
+                className="w-full h-10 px-3.5 rounded-xl border border-stone-300 text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none"
+                placeholder="6000"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-900 mb-2">Contact Phone</label>
+            <label className="block text-sm font-medium text-slate-800 mb-1.5">Contact Phone</label>
             <div className="relative">
-              <Phone className="absolute left-3 top-2.5 h-5 w-5 text-slate-400" />
+              <Phone className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
               <input
                 type="tel"
                 value={formData.phone || ''}
                 onChange={(e) => handleChange('phone', e.target.value)}
                 required
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 focus:border-accent focus:ring-1 focus:ring-accent outline-none"
+                className="w-full h-10 pl-9 pr-3 rounded-xl border border-stone-300 text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none"
                 placeholder="0451 270 951"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-900 mb-2">Additional Notes</label>
+            <label className="block text-sm font-medium text-slate-800 mb-1.5">Project Notes</label>
             <textarea
               value={formData.description || ''}
               onChange={(e) => handleChange('description', e.target.value)}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:border-accent focus:ring-1 focus:ring-accent outline-none resize-none"
-              placeholder="Any specific requirements..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none resize-none"
+              placeholder="Dimensions, tile type, access notes, or specific requirements..."
             />
           </div>
         </div>
