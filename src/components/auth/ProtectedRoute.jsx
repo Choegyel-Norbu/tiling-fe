@@ -8,7 +8,7 @@ import { OpenInBrowserPrompt } from './OpenInBrowserPrompt';
 import { isInAppBrowser } from '../../utils/inAppBrowser';
 import { AlertCircle, User } from 'lucide-react';
 
-export function ProtectedRoute({ children }) {
+export function ProtectedRoute({ children, message = 'Please sign in with your Google account to manage your bookings and access our services.' }) {
   const { isAuthenticated, login, isLoading } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -87,7 +87,7 @@ export function ProtectedRoute({ children }) {
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">Sign in to Continue</h3>
                 <p className="text-slate-500 text-sm leading-relaxed max-w-xs mx-auto">
-                  Please sign in with your Google account to manage your bookings and access our services.
+                  {message}
                 </p>
               </div>
 

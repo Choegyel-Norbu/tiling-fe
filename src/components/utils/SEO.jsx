@@ -22,7 +22,7 @@ export function SEO({
 }) {
   const siteName = 'Foskong Tiling and Construction';
   const siteUrl = 'https://www.foskongtiling.com.au';
-  const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | Professional Tiling Services Perth`;
+  const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | Tiler in Perth, WA`;
   const fullUrl = canonical ? `${siteUrl}${canonical}` : siteUrl;
   const fullImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
 
@@ -101,12 +101,12 @@ export function SEO({
 export const SEO_CONFIG = {
   home: {
     title: null, // Uses default
-    description: "Perth's #1 rated tiling specialists. Expert bathroom renovations, waterproofing, screeding, grouting & vinyl flooring installation. Free inspections. Fully licensed.",
+    description: "Perth tiler for bathroom and kitchen renovations, floor and wall tiling, waterproofing, screeding, grouting and vinyl & hybrid flooring. Free quotes across the Perth metro area.",
     canonical: '/',
   },
   services: {
     title: 'Our Services',
-    description: 'Professional tiling services in Perth including bathroom renovations, waterproofing, screeding, grouting, and vinyl flooring installation. Quality workmanship guaranteed.',
+    description: 'Tiling services in Perth: bathroom and kitchen renovations, floor and wall tiling, waterproofing for showers and wet areas, screeding, grouting, and vinyl and hybrid flooring.',
     canonical: '/services',
   },
   booking: {
@@ -121,7 +121,7 @@ export const SEO_CONFIG = {
   },
   about: {
     title: 'About Us',
-    description: 'Learn about Foskong Tiling and Construction - Perth\'s trusted tiling experts. Over 4 years experience, fully licensed, and committed to quality craftsmanship.',
+    description: 'About Foskong Tiling and Construction, an owner-operated tiling business in Perth, WA. See how we work, from quote and preparation to the finished floor.',
     canonical: '/about',
   },
   contact: {
@@ -131,8 +131,13 @@ export const SEO_CONFIG = {
   },
   reviews: {
     title: 'Customer Reviews',
-    description: 'Read what our customers say about Foskong Tiling and Construction. 5-star rated tiling services in Perth. Trusted by homeowners across Greater Perth.',
+    description: 'Read what Perth homeowners say about Foskong Tiling and Construction\'s tiling, waterproofing and flooring work.',
     canonical: '/reviews',
+  },
+  leaveReview: {
+    title: 'Leave a Review',
+    description: 'Worked with Foskong Tiling and Construction? Tell us how we did.',
+    canonical: '/review',
   },
 };
 

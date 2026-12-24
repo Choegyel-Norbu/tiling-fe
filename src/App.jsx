@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useGoogleOneTapLogin } from '@react-oauth/google';
 import { Layout } from './components/layout/Layout';
@@ -13,12 +13,14 @@ import { AdminRoute } from './components/auth/AdminRoute';
 import { Home } from './pages/Home';
 import { Services } from './pages/Services';
 import { Booking } from './pages/Booking';
-import { MyBookings } from './pages/MyBookings';
 import { Gallery } from './pages/Gallery';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 import { Reviews } from './pages/Reviews';
-import { Admin } from './pages/Admin';
+import { LeaveReview } from './pages/LeaveReview';
+
+const MyBookings = lazy(() => import('./pages/MyBookings').then((m) => ({ default: m.MyBookings })));
+const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })));
 
 function App() {
   const { login, isAuthenticated, isLoading } = useAuth();
@@ -44,6 +46,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <Suspense fallback={null}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
@@ -61,6 +64,14 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/reviews" element={<Reviews />} />
+          <Route
+            path="/review"
+            element={
+              <ProtectedRoute message="Please sign in with your Google account to leave a review.">
+                <LeaveReview />
+              </ProtectedRoute>
+            }
+          />
         </Route>
         {/* Admin route - protected and outside main layout for separate admin UI */}
         <Route 
@@ -72,6 +83,7 @@ function App() {
           } 
         />
       </Routes>
+      </Suspense>
     </Router>
   );
 }

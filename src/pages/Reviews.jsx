@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Star, Quote } from 'lucide-react';
 import { reviews as fallbackReviews } from '../data/reviews';
 import { useSiteContent } from '../hooks/useSiteContent';
@@ -25,6 +26,13 @@ export function Reviews() {
           <p className="text-lg text-slate-300">
             Don't just take our word for it. Here's what our customers say.
           </p>
+          <Link
+            to="/review"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 font-semibold text-white hover:bg-accent/90"
+          >
+            <Star className="h-4 w-4" />
+            Worked with us? Leave a review
+          </Link>
         </div>
       </section>
 

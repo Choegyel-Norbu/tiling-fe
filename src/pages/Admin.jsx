@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar as CalendarIcon, List, Settings, Search, Bell, User, CheckCircle, XCircle, Clock, AlertCircle, LogOut, Loader2, Phone, Mail, MapPin, Menu, X, Ban, Home, Eye, Image as ImageIcon, FileText, ExternalLink, MoreVertical, ChevronDown, LayoutGrid } from 'lucide-react';
+import { Calendar as CalendarIcon, List, Settings, Search, Bell, User, CheckCircle, XCircle, Clock, AlertCircle, LogOut, Loader2, Phone, Mail, MapPin, Menu, X, Ban, Home, Eye, Image as ImageIcon, FileText, ExternalLink, MoreVertical, ChevronDown, LayoutGrid, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../utils/cn';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,7 @@ import { ContentManager } from '../components/admin/ContentManager';
 export function Admin() {
   const services = useServices();
   const [activeTab, setActiveTab] = useState('bookings');
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -327,9 +328,14 @@ export function Admin() {
   };
 
   const handleLogout = () => {
+    setShowLogoutDialog(true);
+    setIsMobileMenuOpen(false);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutDialog(false);
     logout();
     navigate('/');
-    setIsMobileMenuOpen(false);
   };
 
   const handleNavigateHome = () => {
@@ -1299,6 +1305,36 @@ export function Admin() {
         )}
       </Dialog>
 
+      <Dialog
+        isOpen={showLogoutDialog}
+        onClose={() => setShowLogoutDialog(false)}
+        maxWidth="sm"
+      >
+        <div className="text-center py-6 px-4">
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">Sign Out?</h2>
+          <p className="text-slate-600 mb-8 text-sm leading-relaxed">
+            Are you sure you want to sign out of the admin dashboard? You'll need to sign in again to manage bookings and content.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              type="button"
+              onClick={() => setShowLogoutDialog(false)}
+              className="flex-1 sm:flex-none sm:px-6 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmLogout}
+              className="flex-1 sm:flex-none sm:px-6 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 inline-flex items-center justify-center"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </Dialog>
+
       {/* Booking Details Dialog */}
       <Dialog
         isOpen={isDetailsOpen}
@@ -1377,6 +1413,33 @@ export function Admin() {
                 <p className="font-medium text-slate-900">{selectedBooking.suburb}, {selectedBooking.postcode}</p>
               </div>
             </div>
+
+            {(selectedBooking.rating || selectedBooking.status?.toLowerCase() === 'completed') && (
+              <div>
+                <h3 className="font-semibold text-slate-900 mb-2">Customer Rating</h3>
+                {selectedBooking.rating ? (
+                  <div className="bg-slate-50 p-4 rounded-lg">
+                    <div className="flex items-center gap-1">
+                      {[...Array(10)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={cn(
+                            'h-4 w-4',
+                            i < selectedBooking.rating ? 'fill-yellow-400 text-yellow-400' : 'fill-slate-200 text-slate-300'
+                          )}
+                        />
+                      ))}
+                      <span className="ml-2 text-sm font-semibold text-slate-900">{selectedBooking.rating}/10</span>
+                    </div>
+                    {selectedBooking.ratingComment && (
+                      <p className="mt-2 text-sm italic text-slate-700">"{selectedBooking.ratingComment}"</p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500 bg-slate-50 p-4 rounded-lg">The customer hasn't rated this booking yet.</p>
+                )}
+              </div>
+            )}
 
             {/* Description */}
             {selectedBooking.description && (

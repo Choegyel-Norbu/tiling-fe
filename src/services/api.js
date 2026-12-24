@@ -542,6 +542,12 @@ export const ratingAPI = {
       }),
     });
   },
+  updateRating(ratingId, rating, comment = '') {
+    return apiRequest(`/ratings/${ratingId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ rating, comment: comment.trim() }),
+    });
+  },
 };
 
 /**
@@ -599,6 +605,15 @@ export const contentAPI = {
   getTestimonials() {
     return apiRequest('/content/testimonials', { method: 'GET' });
   },
+  submitReview(review) {
+    return apiRequest('/content/reviews', { method: 'POST', body: JSON.stringify(review) });
+  },
+  getMyReview() {
+    return apiRequest('/content/reviews/mine', { method: 'GET' });
+  },
+  updateMyReview(review) {
+    return apiRequest('/content/reviews/mine', { method: 'PUT', body: JSON.stringify(review) });
+  },
   getSettings() {
     return apiRequest('/content/settings', { method: 'GET' });
   },
@@ -613,7 +628,12 @@ export const contentAPI = {
     galleryCategories: contentResource('gallery-categories'),
     gallery: contentResource('gallery'),
     team: contentResource('team'),
-    testimonials: contentResource('testimonials'),
+    testimonials: {
+      ...contentResource('testimonials'),
+      setPublished(id, published) {
+        return apiRequest(`/admin/content/testimonials/${id}/published`, { method: 'PATCH', body: JSON.stringify({ published }) });
+      },
+    },
     getSettings() {
       return apiRequest('/admin/content/settings', { method: 'GET' });
     },
