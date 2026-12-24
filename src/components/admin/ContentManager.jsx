@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle, Eye, EyeOff, Film, Image as ImageIcon, Loader2, Pencil, Plus, Star, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle, Eye, EyeOff, Film, Image as ImageIcon, Link2, Loader2, Pencil, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { contentAPI } from '../../services/api';
 import { clearSiteContentCache, DEFAULT_SETTINGS } from '../../hooks/useSiteContent';
@@ -82,6 +82,8 @@ const RESOURCES = {
     label: 'Reviews',
     singular: 'review',
     api: contentAPI.admin.testimonials,
+    shareLink: '/review',
+    editable: false,
     titleOf: (item) => item.authorName,
     subtitleOf: (item) => `${'★'.repeat(item.rating)}${item.location ? ` · ${item.location}` : ''}`,
     imageOf: (item) => item.photoUrl,
@@ -115,6 +117,8 @@ const SETTING_FIELDS = [
   { group: 'Social links', fields: [
     { name: 'facebook_url', label: 'Facebook page', placeholder: 'https://facebook.com/…' },
     { name: 'instagram_url', label: 'Instagram profile', placeholder: 'https://instagram.com/…' },
+    { name: 'tiktok_url', label: 'TikTok profile', placeholder: 'https://www.tiktok.com/@…' },
+    { name: 'youtube_url', label: 'YouTube channel', placeholder: 'https://www.youtube.com/@…' },
   ] },
 ];
 
@@ -165,6 +169,17 @@ function ResourcePanel({ config }) {
   const [busyId, setBusyId] = useState(null);
   const [lookupItems, setLookupItems] = useState([]);
   const publishable = config.publishable !== false;
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const copyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${config.shareLink}`);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      setError(`Could not copy. Share this link: ${window.location.origin}${config.shareLink}`);
+    }
+  };
 
   const refresh = useCallback(async () => {
     try {
@@ -201,8 +216,12 @@ function ResourcePanel({ config }) {
   const togglePublished = async (item) => {
     setBusyId(item.id);
     try {
-      const { id, ...payload } = item;
-      await config.api.update(id, { ...payload, published: !item.published });
+      if (config.api.setPublished) {
+        await config.api.setPublished(item.id, !item.published);
+      } else {
+        const { id, ...payload } = item;
+        await config.api.update(id, { ...payload, published: !item.published });
+      }
       clearSiteContentCache();
       await refresh();
     } catch (err) {
@@ -239,19 +258,25 @@ function ResourcePanel({ config }) {
             {isLoading ? 'Loading…' : publishable ? `${items.length} total · ${publishedCount} shown on the website` : `${items.length} total`}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setEditing({
-            ...config.empty,
-            displayOrder: nextOrder,
-            ...(config.lookup ? { category: lookupItems[0]?.name ?? '' } : {}),
-          })}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
-        >
-          <Plus className="h-4 w-4" />
-          Add {config.singular}
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {config.shareLink && (
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              {linkCopied ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Link2 className="h-4 w-4" />}
+              {linkCopied ? 'Link copied' : 'Copy review link for clients'}
+            </button>
+          )}
+        </div>
       </div>
+
+      {config.shareLink && (
+        <p className="border-b border-slate-100 px-4 py-3 text-sm text-slate-500 md:px-6">
+          Send this link to your clients. Reviews they submit arrive here as <span className="font-medium">Hidden</span> — click the crossed-out eye icon to show one on the website.
+        </p>
+      )}
 
       {error && (
         <div className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 md:mx-6">
@@ -299,7 +324,6 @@ function ResourcePanel({ config }) {
                 <p className="truncate text-sm text-slate-500">{config.subtitleOf(item)}</p>
                 {config.bodyOf && <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">{config.bodyOf(item)}</p>}
               </div>
-              <span className="hidden text-xs text-slate-400 sm:block">#{item.displayOrder}</span>
               <div className="flex items-center gap-1">
                 {publishable && (
                   <IconButton
@@ -307,12 +331,14 @@ function ResourcePanel({ config }) {
                     onClick={() => togglePublished(item)}
                     disabled={busyId === item.id}
                   >
-                    {item.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {item.published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </IconButton>
                 )}
-                <IconButton label="Edit" onClick={() => setEditing(item)}>
-                  <Pencil className="h-4 w-4" />
-                </IconButton>
+                {config.editable !== false && (
+                  <IconButton label="Edit" onClick={() => setEditing(item)}>
+                    <Pencil className="h-4 w-4" />
+                  </IconButton>
+                )}
                 <IconButton label="Delete" onClick={() => setDeleting(item)} danger>
                   <Trash2 className="h-4 w-4" />
                 </IconButton>
@@ -698,7 +724,7 @@ function SettingsPanel() {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl rounded-xl border border-slate-200 bg-white shadow-sm" noValidate>
+    <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white shadow-sm" noValidate>
       <div className="border-b border-slate-100 p-4 md:p-6">
         <h3 className="text-base font-bold text-slate-900 md:text-lg">Site details</h3>
         <p className="text-sm text-slate-500">Shown in the header, footer, contact section and booking page.</p>
@@ -707,7 +733,7 @@ function SettingsPanel() {
         {SETTING_FIELDS.map((group) => (
           <fieldset key={group.group}>
             <legend className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{group.group}</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {group.fields.map((field) => (
                 <div key={field.name}>
                   <label className={labelClass} htmlFor={`setting-${field.name}`}>{field.label}</label>

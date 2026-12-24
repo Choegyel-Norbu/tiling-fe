@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Phone, ChevronDown, LogOut, User, Calendar, Shield, AlertTriangle, MapPin, BadgeCheck, ArrowRight, Clock } from 'lucide-react';
+import { Menu, X, Phone, ChevronDown, LogOut, User, Calendar, Star, Shield, AlertTriangle, MapPin, BadgeCheck, ArrowRight, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
@@ -233,6 +233,16 @@ export function Navbar() {
                                 <span>My Bookings</span>
                               </Link>
                             )}
+                            {isUser && (
+                              <Link
+                                to="/review"
+                                onClick={() => setIsUserMenuOpen(false)}
+                                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <Star className="h-4 w-4 text-slate-400" />
+                                <span>My Review</span>
+                              </Link>
+                            )}
                             {isAdmin && (
                               <Link
                                 to="/admin"
@@ -385,6 +395,16 @@ export function Navbar() {
                   >
                     <Calendar className="h-4 w-4 text-slate-400" />
                     <span>My Bookings</span>
+                  </Link>
+                )}
+                {isUser && (
+                  <Link
+                    to="/review"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <Star className="h-4 w-4 text-slate-400" />
+                    <span>My Review</span>
                   </Link>
                 )}
                 {isAdmin && (

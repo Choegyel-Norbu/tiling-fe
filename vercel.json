@@ -12,7 +12,7 @@
           "value": "http"
         }
       ],
-      "destination": "https://himalayantiling.com/:path*",
+      "destination": "https://www.foskongtiling.com.au/:path*",
       "permanent": true
     }
   ],

@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS = {
   hours_sunday: 'Sunday: Closed',
   facebook_url: '',
   instagram_url: '',
+  tiktok_url: '',
+  youtube_url: '',
 };
 
 const fetchers = {
