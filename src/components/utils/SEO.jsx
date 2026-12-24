@@ -21,7 +21,7 @@ export function SEO({
   schema = null,
 }) {
   const siteName = 'Foskong Tiling and Construction';
-  const siteUrl = 'https://himalayantiling.com';
+  const siteUrl = 'https://www.foskongtiling.com.au';
   const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | Professional Tiling Services Perth`;
   const fullUrl = canonical ? `${siteUrl}${canonical}` : siteUrl;
   const fullImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
