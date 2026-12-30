@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Clock, Shield, CheckCircle } from "lucide-react";
-import CountUp from "react-countup";
-import { AnimatedGridPattern } from "./animated-grid-pattern";
+import { Link } from "react-router-dom";
+import { Clock, ShieldCheck, CheckCircle2, ArrowRight } from "lucide-react";
+import { motion as Motion, AnimatePresence } from "motion/react";
 import { cn } from "../../lib/utils";
 
 /** Hook: respects user's motion preferences */
 function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(() => {
+    if (typeof window === "undefined" || !("matchMedia" in window)) return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("matchMedia" in window)) return;
+    if (typeof window === "undefined" || !("matchMedia" in window)) return undefined;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = (e) => setReduced(e.matches);
-    setReduced(mq.matches);
     mq.addEventListener?.("change", onChange);
     return () => mq.removeEventListener?.("change", onChange);
   }, []);
@@ -20,217 +22,248 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-/** Utility: parse a metric like "98%", "3.8x", "$1,200+", "1.5M", "€23.4k" */
-function parseMetricValue(raw) {
-  const value = (raw ?? "").toString().trim();
-  const m = value.match(
-    /^([^\d\-+]*?)\s*([\-+]?\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*([^\d\s]*)$/
-  );
-
-  if (!m) {
-    return { prefix: "", end: 0, suffix: value, decimals: 0 };
-  }
-
-  const [, prefix, num, suffix] = m;
-  const normalized = num.replace(/,/g, "");
-  const end = parseFloat(normalized);
-  const decimals = (normalized.split(".")[1]?.length ?? 0);
-
-  return {
-    prefix: prefix ?? "",
-    end: isNaN(end) ? 0 : end,
-    suffix: suffix ?? "",
-    decimals,
-  };
-}
-
-/** Small component: one animated metric */
-function MetricStat({
-  value,
-  label,
-  sub,
-  duration = 1.6,
-}) {
-  const reduceMotion = usePrefersReducedMotion();
-  const { prefix, end, suffix, decimals } = parseMetricValue(value);
-
-  return (
-    <div className="flex flex-col gap-2 text-left p-6 border-l-2 border-slate-100 dark:border-slate-800 hover:border-accent transition-colors duration-300">
-      <p
-        className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white"
-        aria-label={`${label} ${value}`}
-      >
-        {prefix}
-        {reduceMotion ? (
-          <span>
-            {end.toLocaleString(undefined, {
-              minimumFractionDigits: decimals,
-              maximumFractionDigits: decimals,
-            })}
-          </span>
-        ) : (
-          <CountUp
-            end={end}
-            decimals={decimals}
-            duration={duration}
-            separator=","
-            enableScrollSpy
-            scrollSpyOnce
-          />
-        )}
-        {suffix}
-      </p>
-      <p className="font-semibold text-slate-900 dark:text-white text-left text-sm">
-        {label}
-      </p>
-      {sub ? (
-        <p className="text-slate-600 dark:text-slate-400 text-left text-xs">{sub}</p>
-      ) : null}
-    </div>
-  );
-}
+const PILLARS = [
+  {
+    id: 1,
+    number: "01",
+    title: "On Time, Every Time",
+    description:
+      "We respect your home and your schedule. Our team arrives when promised, protects surrounding surfaces, and finishes on time.",
+    highlight: "98% on-time completion · 24h inspection response",
+    image: "/kitchen&splashing2.jpeg",
+    imageAlt: "Clean kitchen splashback installation with protected benchtops",
+    captionTag: "Punctuality & Care",
+    captionText: "Drop sheets down, tidy site every afternoon, and clear daily updates.",
+    icon: Clock,
+  },
+  {
+    id: 2,
+    number: "02",
+    title: "Quality Guaranteed",
+    description:
+      "Every membrane, screed, and tile installation complies with Australian Standards (AS-3740) for lasting structural peace of mind.",
+    highlight: "100% licensed trades · AS-3740 wet-area compliant",
+    image: "/waterproofing1.jpeg",
+    imageAlt: "Certified waterproof membrane applied in a walk-in shower",
+    captionTag: "Australian Standards",
+    captionText: "Certified waterproofing membranes and precision tile-leveling systems.",
+    icon: ShieldCheck,
+  },
+  {
+    id: 3,
+    number: "03",
+    title: "Transparent Pricing",
+    description:
+      "Detailed fixed-price quotes provided upfront before any work begins. No surprise variations—what we quote is what you pay.",
+    highlight: "500+ Perth homes · $0 hidden fees",
+    image: "/tiling2.jpeg",
+    imageAlt: "Mirror-finish large-format porcelain floor tiling in a Perth home",
+    captionTag: "Fixed-Price Clarity",
+    captionText: "Itemised scope, clear timelines, and honest advice from inspection to handover.",
+    icon: CheckCircle2,
+  },
+];
 
 export default function CaseStudies() {
-  const caseStudies = [
-    {
-      id: 1,
-      quote:
-        "We respect your time. We show up when we say we will and finish on schedule, minimizing disruption to your home.",
-      title: "On Time, Every Time",
-      image:
-        "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&q=80&w=800",
-      icon: Clock,
-      metrics: [
-        { value: "98%", label: "On-Time Completion", sub: "Projects finished on schedule" },
-        { value: "24h", label: "Fast Response", sub: "For quotes and inspections" },
-      ],
-    },
-    {
-      id: 2,
-      quote:
-        "All our work complies with Australian Standards for your peace of mind.",
-      title: "Quality Guaranteed",
-      image:
-        "https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&q=80&w=800",
-      icon: Shield,
-      metrics: [
-        { value: "100%", label: "Certified", sub: "Licensed tradespeople" },
-      ],
-    },
-    {
-      id: 3,
-      quote:
-        "No hidden costs. Detailed fixed-price quotes provided upfront before any work begins. What we quote is what you pay.",
-      title: "Transparent Pricing",
-      image:
-        "https://images.unsplash.com/photo-1556910103-1c02745a30bf?auto=format&fit=crop&q=80&w=800",
-      icon: CheckCircle,
-      metrics: [
-        { value: "500+", label: "Happy Clients", sub: "Across Greater Perth" },
-        { value: "0", label: "Hidden Fees", sub: "Guaranteed fixed pricing" },
-      ],
-    },
-  ];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const reduceMotion = usePrefersReducedMotion();
+
+  const activePillar = PILLARS[activeIndex] || PILLARS[0];
 
   return (
     <section
-      className="py-24 bg-white relative overflow-hidden"
+      className="py-20 lg:py-24 bg-[#F7F6F3] border-y border-stone-200/80"
       aria-labelledby="case-studies-heading"
     >
-      {/* Animated Grid Pattern Background */}
-      <AnimatedGridPattern
-        numSquares={30}
-        maxOpacity={0.1}
-        duration={3}
-        repeatDelay={1}
-        className={cn(
-          "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]",
-          "inset-x-0 inset-y-[-30%] h-[200%] skew-y-12",
-        )}
-      />
-      
-      <div className="container mx-auto px-4 relative z-10">
-        {/* Header */}
-        <div className="flex flex-col gap-4 text-center max-w-2xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-medium text-sm mx-auto mb-4">
-             <Shield className="w-4 h-4 text-accent" />
-             <span>The Foskong Standard</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Editorial Split Header */}
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end pb-12 border-b border-stone-200/90">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent mb-3">
+              The Foskong Standard
+            </p>
+            <h2
+              id="case-studies-heading"
+              className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-[1.15]"
+            >
+              Why Perth homeowners trust{" "}
+              <span className="text-brand">Foskong Tiling</span>
+            </h2>
           </div>
-          <h2
-            id="case-studies-heading"
-            className="text-2xl font-bold text-slate-900 tracking-tight"
-          >
-            Why Homeowners <br/> Trust <span className="text-accent">Foskong Tiling and Construction</span>
-          </h2>
-          <p className="text-slate-600 text-sm">
-            We don't just lay tiles; we craft spaces. Our commitment to excellence ensures that every project receives the same level of precision and care.
-          </p>
+
+          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start justify-between gap-4">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+              We don&apos;t just lay tiles; we craft spaces built to last. Every project receives the same level of preparation, compliance, and care.
+            </p>
+            <Link
+              to="/booking"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-accent transition-colors group"
+            >
+              <span>Book a free inspection</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
         </div>
 
-        {/* Cases */}
-        <div className="flex flex-col gap-24">
-          {caseStudies.map((study, idx) => {
-            const reversed = idx % 2 === 1;
+        {/* Main 12-Column Interactive Craft Showcase */}
+        <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left: The Three Commitments */}
+          <div
+            className="lg:col-span-6 space-y-3"
+            role="tablist"
+            aria-label="Our core homeowner commitments"
+          >
+            {PILLARS.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              const isActive = idx === activeIndex;
 
-            return (
-              <div
-                key={study.id}
-                className="grid gap-12 lg:grid-cols-2 xl:gap-24 items-center border-b border-slate-100 pb-12 last:border-0"
-              >
-                {/* Left: Image + Quote */}
-                <div
-                  className={[
-                    "flex flex-col gap-10",
-                    reversed ? "lg:order-2" : "",
-                  ].join(" ")}
+              return (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveIndex(idx)}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  className={cn(
+                    "w-full text-left rounded-2xl p-5 sm:p-6 border transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    isActive
+                      ? "bg-white border-stone-300 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.12)]"
+                      : "bg-white/55 border-stone-200/80 hover:bg-white hover:border-stone-300/80"
+                  )}
                 >
-                  <div className="relative group max-w-md mx-auto lg:max-w-sm">
-                    <img
-                      src={study.image}
-                      alt={study.title}
-                      className="relative w-full aspect-[4/3] rounded-2xl object-cover shadow-2xl transition-transform duration-500 group-hover:scale-[1.01]"
-                      loading="lazy"
-                    />
-                    <div className="absolute -bottom-4 -right-4 w-16 h-16 bg-white rounded-xl shadow-lg flex items-center justify-center text-accent">
-                      <study.icon className="w-8 h-8" />
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={cn(
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors",
+                        isActive
+                          ? "bg-primary border-primary text-white"
+                          : "bg-stone-100 border-stone-200 text-slate-600"
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                          {pillar.title}
+                        </h3>
+                        <span
+                          className={cn(
+                            "text-xs font-mono font-semibold tabular-nums",
+                            isActive ? "text-accent" : "text-slate-400"
+                          )}
+                        >
+                          {pillar.number}
+                        </span>
+                      </div>
+
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {pillar.description}
+                      </p>
+
+                      <p
+                        className={cn(
+                          "mt-3 inline-flex items-center text-xs font-semibold transition-colors",
+                          isActive ? "text-slate-900" : "text-slate-500"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-1.5 w-1.5 rounded-full mr-2",
+                            isActive ? "bg-accent" : "bg-stone-300"
+                          )}
+                        />
+                        {pillar.highlight}
+                      </p>
                     </div>
                   </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Framed Workmanship Preview + Thumbnail Strip */}
+          <div className="lg:col-span-6 space-y-3">
+            <div className="relative rounded-2xl overflow-hidden bg-slate-900 border border-stone-200 shadow-[0_18px_40px_-18px_rgba(15,23,42,0.22)]">
+              <div className="aspect-[4/3] relative overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <Motion.img
+                    key={activePillar.image}
+                    src={activePillar.image}
+                    alt={activePillar.imageAlt}
+                    initial={reduceMotion ? false : { opacity: 0.4, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reduceMotion ? undefined : { opacity: 0.4 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="w-full h-full object-cover"
+                  />
+                </AnimatePresence>
+
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"
+                />
+
+                {/* Top corner pill */}
+                <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-slate-900 shadow-sm">
+                  <span className="text-accent font-mono">{activePillar.number}</span>
+                  <span>{activePillar.captionTag}</span>
                 </div>
 
-                {/* Right: Content & Metrics */}
-                <div
-                  className={[
-                    "flex flex-col gap-8",
-                    reversed ? "lg:order-1" : "",
-                  ].join(" ")}
-                >
-                  <div>
-                    <h3 className="text-xl md:text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                      {study.title}
-                    </h3>
-                    <blockquote className="text-sm text-slate-600 leading-relaxed border-l-4 border-accent pl-4 py-2 bg-slate-50/50">
-                      "{study.quote}"
-                    </blockquote>
-                  </div>
-
-                  {/* Metrics */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
-                    {study.metrics.map((metric, i) => (
-                      <MetricStat
-                        key={`${study.id}-${i}`}
-                        value={metric.value}
-                        label={metric.label}
-                        sub={metric.sub}
-                      />
-                    ))}
-                  </div>
+                {/* Bottom caption */}
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white">
+                  <p className="text-xs uppercase tracking-[0.14em] text-amber-300 font-semibold mb-1">
+                    {activePillar.title}
+                  </p>
+                  <p className="text-sm sm:text-base font-medium text-white/95 leading-snug max-w-md">
+                    {activePillar.captionText}
+                  </p>
                 </div>
               </div>
-            );
-          })}
+            </div>
+
+            {/* Thumbnail Strip so all 3 real photos are visible & clickable */}
+            <div className="grid grid-cols-3 gap-3">
+              {PILLARS.map((pillar, idx) => {
+                const isSelected = idx === activeIndex;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={cn(
+                      "group relative rounded-xl overflow-hidden border text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                      isSelected
+                        ? "border-accent ring-2 ring-accent/25 shadow-sm"
+                        : "border-stone-200 opacity-75 hover:opacity-100"
+                    )}
+                  >
+                    <div className="aspect-[16/10] bg-stone-200 overflow-hidden">
+                      <img
+                        src={pillar.image}
+                        alt={pillar.imageAlt}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="px-2.5 py-1.5 bg-white flex items-center justify-between gap-1">
+                      <span className="text-[11px] font-semibold text-slate-800 truncate">
+                        {pillar.captionTag}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {pillar.number}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
+
       </div>
     </section>
   );
 }
-

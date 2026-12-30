@@ -4,11 +4,9 @@ import { Button } from '../components/ui/Button';
 import { Link } from 'react-router-dom';
 import { ContactSection } from '../components/layout/ContactSection';
 import { SEO, SEO_CONFIG } from '../components/utils/SEO';
-import { useServices } from '../hooks/useServices';
 import { telHref, useSiteContent, useSiteSettings } from '../hooks/useSiteContent';
 
 export function About() {
-  const services = useServices();
   const { phone } = useSiteSettings();
   const fallbackTeam = [
     {
@@ -34,12 +32,6 @@ export function About() {
   const team = teamContent
     ? teamContent.map((member) => ({ ...member, image: member.photoUrl }))
     : fallbackTeam;
-
-  const stats = [
-    { value: '4+', label: 'Years in the trade' },
-    { value: String(services.length), label: 'Specialist services' },
-    { value: 'Free', label: 'Inspection and quote' },
-  ];
 
   const principles = [
     {
@@ -122,17 +114,6 @@ export function About() {
             />
           </div>
         </div>
-      </section>
-
-      <section className="border-y border-slate-200 bg-slate-50">
-        <dl className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-3 divide-x divide-slate-200">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col py-8 px-4 md:px-8 text-center md:text-left">
-              <dt className="text-sm text-slate-500 mt-1 order-2">{stat.label}</dt>
-              <dd className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 order-1">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       {/* 2. Team Section */}

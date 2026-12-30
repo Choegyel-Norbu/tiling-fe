@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Phone, ChevronDown, LogOut, User, Calendar, Star, Shield, AlertTriangle, MapPin, BadgeCheck, ArrowRight, Clock } from 'lucide-react';
+import { Menu, X, Phone, ChevronDown, LogOut, User, Calendar, Star, Shield, AlertTriangle, MapPin, BadgeCheck, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
@@ -138,30 +138,21 @@ export function Navbar() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className="absolute top-full left-1/2 -translate-x-1/2 w-[560px] bg-white rounded-xl shadow-xl ring-1 ring-slate-200 z-50"
+                      className="absolute top-full left-1/2 -translate-x-1/2 w-72 bg-white rounded-xl shadow-xl ring-1 ring-slate-200 z-50"
                     >
-                      <div className="grid grid-cols-2 gap-1 p-3">
+                      <div className="flex flex-col p-2">
                         {servicesMenu.map((service) => (
                           <Link
                             key={service.path}
                             to={service.path}
                             onClick={() => setIsServicesOpen(false)}
-                            className="flex items-start gap-3 rounded-lg p-3 hover:bg-slate-50 transition-colors cursor-pointer group"
+                            className="block rounded-lg px-3 py-2.5 hover:bg-slate-50 transition-colors cursor-pointer"
                           >
-                            <span className="h-9 w-9 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-accent group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                              <service.icon className="h-4 w-4" />
-                            </span>
-                            <span>
-                              <span className="block text-sm font-semibold text-slate-900">{service.name}</span>
-                              <span className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
-                                <Clock className="h-3 w-3" />
-                                Typically {service.timeframe}
-                              </span>
-                            </span>
+                            <span className="text-sm font-semibold text-slate-900">{service.name}</span>
                           </Link>
                         ))}
                       </div>
-                      <div className="border-t border-slate-100 px-6 py-3 bg-slate-50 rounded-b-xl flex items-center justify-between">
+                      <div className="border-t border-slate-100 px-5 py-3 bg-slate-50 rounded-b-xl flex flex-col gap-1">
                         <span className="text-xs text-slate-500">Not sure what you need? We'll inspect for free.</span>
                         <Link to="/services" onClick={() => setIsServicesOpen(false)} className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-yellow-700">
                           View all services
